@@ -8,8 +8,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-  <link rel="stylesheet" href="hub.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <link rel="stylesheet" href="assets/css/hub.css" />
   <style>
     .grid-4 {
       display: grid;
@@ -18,10 +18,10 @@
       margin-bottom: 24px;
     }
     @media (max-width: 1100px) { .grid-4 { grid-template-columns: repeat(2, 1fr); } }
-    @media (max-width: 600px)  { .grid-4 { grid-template-columns: 1fr; } }
+    @media (max-width: 600px)  { .grid-4 { grid-template-columns: minmax(0, 1fr); } }
 
-    .analytics-grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; margin-bottom: 24px; }
-    @media (max-width: 900px) { .analytics-grid-2 { grid-template-columns: 1fr; } }
+    .analytics-grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; margin-bottom: 24px; }
+    @media (max-width: 900px) { .analytics-grid-2 { grid-template-columns: minmax(0, 1fr); } }
 
     .chart-box {
       background: var(--surface); border: 1px solid var(--border);
@@ -97,43 +97,37 @@
       <!-- KPI METRIC CARDS — auto-computed -->
       <div class="grid-4" id="analytics-kpi-row"></div>
 
-      <!-- ANALYTICS ROW 1 -->
-      <div class="analytics-grid-2">
-        <div class="chart-box">
+      <!-- CHARTS -->
+      <div class="chart-box">
           <div class="chart-box-header">
             <div>
               <div class="chart-box-title">Machine Learning Model Performance Comparison</div>
-              <div class="chart-box-sub">Goodness of fit (R&sup2; Score) &amp; Test Error across trained models</div>
+              <div class="chart-box-sub">Test R&sup2; of each trained model (higher is better)</div>
             </div>
           </div>
           <div class="chart-canvas-wrap">
             <canvas id="chartModelComparison"></canvas>
           </div>
-        </div>
+      </div>
 
+      <div class="analytics-grid-2">
         <div class="chart-box">
           <div class="chart-box-header">
             <div>
-              <div class="chart-box-title">Category Focus &amp; Report Distribution</div>
-              <div class="chart-box-sub">Proportion of published analytical domains</div>
+              <h2 class="chart-box-title">Delhi Annual Rainfall</h2>
+              <div class="chart-box-sub">Millimetres, 2018&ndash;2025</div>
             </div>
           </div>
-          <div class="chart-canvas-wrap">
-            <canvas id="chartCategoryDist"></canvas>
-          </div>
+          <div class="chart-canvas-wrap"><canvas id="chartRain"></canvas></div>
         </div>
-      </div>
-
-      <!-- ANALYTICS ROW 2 -->
-      <div class="chart-box">
-        <div class="chart-box-header">
-          <div>
-            <div class="chart-box-title">Macro Trends Overlay: Annual Inflation vs Delhi Rainfall (2018&ndash;2025)</div>
-            <div class="chart-box-sub">Comparing annual CPI YoY growth (%) against annual cumulative rainfall (mm)</div>
+        <div class="chart-box">
+          <div class="chart-box-header">
+            <div>
+              <h2 class="chart-box-title">Annual Inflation Rate</h2>
+              <div class="chart-box-sub">CPI year-on-year %, 2018&ndash;2025</div>
+            </div>
           </div>
-        </div>
-        <div class="chart-canvas-wrap tall">
-          <canvas id="chartMacroOverlay"></canvas>
+          <div class="chart-canvas-wrap"><canvas id="chartInflation"></canvas></div>
         </div>
       </div>
 
@@ -143,7 +137,8 @@
           <div style="font-size:15px; font-weight:700; color:var(--text-900)">Cross-Report Methodology &amp; Benchmark Matrix</div>
           <div style="font-size:12px; color:var(--text-400)">Performance metrics for ML trained models and domain statistics for exploratory studies</div>
         </div>
-        <table class="comparison-table">
+        <div class="table-container">
+        <table class="comparison-table" style="min-width:900px">
           <thead>
             <tr>
               <th>Report Title</th>
@@ -157,6 +152,7 @@
           </thead>
           <tbody id="benchmark-tbody"></tbody>
         </table>
+        </div>
       </div>
 
       <!-- KEY ANALYTICAL INSIGHTS (editorial — kept static) -->
@@ -208,8 +204,8 @@
   </div><!-- /main -->
 </div><!-- /app-shell -->
 
-<script src="reports-data.js"></script>
-<script src="hub.js"></script>
+<script src="assets/js/reports-data.js"></script>
+<script src="assets/js/hub.js"></script>
 <script>
 /* ── KPI CARDS ─────────────────────────────────────────── */
 (function () {
@@ -230,7 +226,7 @@
     <div class="card stat-card">
       <div class="stat-label">ML Models Trained</div>
       <div class="stat-number">${mlReports.length} Models</div>
-      <span class="badge in-progress">${mlReports.map(r => r.categoryLabel + (r.analytics.modelMetrics ? ' ' + r.analytics.modelMetrics.label.split('|')[0].trim() : '')).join(', ')}</span>
+      <span class="badge neutral">Scores in the table below</span>
     </div>
     <div class="card stat-card">
       <div class="stat-label">Data Points Analyzed</div>
@@ -276,92 +272,29 @@ const CHART_COLORS = {
 const defaultOpts = {
   responsive: true,
   maintainAspectRatio: false,
+  // Axis widths are measured before the web font arrives; leave room for it.
+  layout: { padding: { left: 4 } },
   plugins: { legend: { position: 'top', labels: { font: { family: 'Plus Jakarta Sans', weight: 600 } } } },
   scales: {
     x: { grid: { color: '#ECEEED' }, ticks: { font: { family: 'Plus Jakarta Sans' } } },
-    y: { grid: { color: '#ECEEED' }, ticks: { font: { family: 'Plus Jakarta Sans' } } }
+    y: { beginAtZero: true, afterFit: s => { s.width += 10; }, grid: { color: '#ECEEED' }, ticks: { font: { family: 'Plus Jakarta Sans' } } }
   }
 };
 
-// 1. Model Comparison Chart — only ML-trained reports
-const mlReports = REPORTS.filter(r => r.analytics.modelMetrics !== null);
-new Chart(document.getElementById('chartModelComparison'), {
-  type: 'bar',
-  data: {
-    labels: mlReports.map(r => `${r.categoryLabel} (${r.analytics.methodology.split(' ')[0]})`),
-    datasets: [
-      {
-        label: 'R\u00b2 Score (Accuracy)',
-        data: mlReports.map(r => r.analytics.modelMetrics.r2),
-        backgroundColor: CHART_COLORS.primary,
-        borderRadius: 6
-      },
-      {
-        label: 'Normalized MAE Error',
-        data: mlReports.map(r => r.analytics.modelMetrics.mae),
-        backgroundColor: CHART_COLORS.amber,
-        borderRadius: 6
-      }
-    ]
-  },
-  options: defaultOpts
+const make = (id, type, labels, label, data, color, extra = {}) => new Chart(document.getElementById(id), {
+  type,
+  data: { labels, datasets: [{ label, data, backgroundColor: color, borderColor: color, borderRadius: 4, tension: 0.3 }] },
+  options: { ...defaultOpts, plugins: { legend: { display: false } }, ...extra }
 });
 
-// 2. Category Distribution Chart — one slice per report
-new Chart(document.getElementById('chartCategoryDist'), {
-  type: 'doughnut',
-  data: {
-    labels: REPORTS.map(r => `${r.categoryLabel} (${r.analytics.domain})`),
-    datasets: [{
-      data: REPORTS.map(() => Math.round(100 / REPORTS.length)),
-      backgroundColor: REPORTS.map(r => r.categoryColors.text),
-      borderWidth: 2,
-      borderColor: '#fff'
-    }]
-  },
-  options: {
-    responsive: true,
-    maintainAspectRatio: false,
-    plugins: { legend: { position: 'bottom', labels: { font: { family: 'Plus Jakarta Sans', weight: 600 } } } }
-  }
-});
+// Only ML-trained reports
+const mlReports = REPORTS.filter(r => r.analytics.modelMetrics?.r2 > 0);
+make('chartModelComparison', 'bar', mlReports.map(r => r.categoryLabel), 'Test R\u00b2',
+     mlReports.map(r => r.analytics.modelMetrics.r2), CHART_COLORS.secondary);
 
-// 3. Macro Overlay Chart (static data: CPI & Delhi Rainfall 2018-2025)
-new Chart(document.getElementById('chartMacroOverlay'), {
-  type: 'line',
-  data: {
-    labels: [2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025],
-    datasets: [
-      {
-        label: 'Annual Delhi Rainfall (mm)',
-        data: [760, 820, 785, 1248, 915, 1210, 980, 840],
-        borderColor: CHART_COLORS.primary,
-        backgroundColor: 'rgba(14, 59, 46, 0.08)',
-        fill: true,
-        yAxisID: 'yRain',
-        tension: 0.3
-      },
-      {
-        label: 'Annual Inflation Rate (%)',
-        data: [3.9, 4.8, 6.2, 5.1, 6.7, 5.7, 4.9, 4.2],
-        borderColor: CHART_COLORS.amber,
-        borderDash: [5, 5],
-        yAxisID: 'yInflation',
-        tension: 0.3
-      }
-    ]
-  },
-  options: {
-    responsive: true,
-    maintainAspectRatio: false,
-    plugins: { legend: { position: 'top', labels: { font: { family: 'Plus Jakarta Sans', weight: 600 } } } },
-    scales: {
-      x: { grid: { color: '#ECEEED' } },
-      yRain: { type: 'linear', position: 'left', title: { display: true, text: 'Rainfall (mm)' }, grid: { color: '#ECEEED' } },
-      yInflation: { type: 'linear', position: 'right', title: { display: true, text: 'Inflation (%)' }, grid: { drawOnChartArea: false } }
-    }
-  }
-});
+const YEARS = [2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025];
+make('chartRain', 'bar', YEARS, 'Rainfall (mm)', [760, 820, 785, 1248, 915, 1210, 980, 840], CHART_COLORS.secondary);
+make('chartInflation', 'line', YEARS, 'Inflation (%)', [3.9, 4.8, 6.2, 5.1, 6.7, 5.7, 4.9, 4.2], CHART_COLORS.amber);
 </script>
 </body>
 </html>

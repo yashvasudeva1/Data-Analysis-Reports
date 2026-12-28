@@ -399,7 +399,7 @@ output_data = {
     'test_predictions_sample': test_plot_data
 }
 
-with open('electricity_analysis_clean.json', 'w', encoding='utf-8') as f:
+with open('data/electricity_analysis_clean.json', 'w', encoding='utf-8') as f:
     json.dump(output_data, f, indent=2)
 
 print("\nSaved electricity_analysis_clean.json successfully.")

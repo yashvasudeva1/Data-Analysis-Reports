@@ -408,7 +408,7 @@ html_content = f"""<!DOCTYPE html>
         </table>
 
         <div class="img-box">
-            <img src="report_assets/fig1_decadal_trend.png" alt="Decadal Trend Figure" style="height: 68mm;">
+            <img src="../assets/img/diwali/fig1_decadal_trend.png" alt="Decadal Trend Figure" style="height: 68mm;">
         </div>
     </div>
 
@@ -434,7 +434,7 @@ html_content = f"""<!DOCTYPE html>
         </p>
 
         <div class="img-box">
-            <img src="report_assets/fig2_festive_trajectory.png" alt="15-Day Trajectory Plot" style="height: 72mm;">
+            <img src="../assets/img/diwali/fig2_festive_trajectory.png" alt="15-Day Trajectory Plot" style="height: 72mm;">
         </div>
 
         <h2>4. Chronological Phase Breakdown & Grid Telemetry</h2>
@@ -482,7 +482,7 @@ html_content = f"""<!DOCTYPE html>
         </p>
 
         <div class="img-box">
-            <img src="report_assets/fig3_state_divergence_census.png" alt="State Divergence Census" style="height: 122mm;">
+            <img src="../assets/img/diwali/fig3_state_divergence_census.png" alt="State Divergence Census" style="height: 122mm;">
         </div>
 
         <div class="grid-2col">
@@ -573,7 +573,7 @@ html_content = f"""<!DOCTYPE html>
         </div>
 
         <div class="img-box">
-            <img src="report_assets/fig4_load_physics_sankey.png" alt="Load Physics Figure" style="height: 65mm;">
+            <img src="../assets/img/diwali/fig4_load_physics_sankey.png" alt="Load Physics Figure" style="height: 65mm;">
         </div>
 
         <h2>7. Summary Comparison: Incandescent Heritage vs Modern LED Realities</h2>
@@ -708,15 +708,15 @@ html_content = f"""<!DOCTYPE html>
 </html>
 """
 
-with open('diwali_electricity_paradox_report.html', 'w', encoding='utf-8') as f:
+with open('reports/diwali_electricity_paradox_report.html', 'w', encoding='utf-8') as f:
     f.write(html_content)
 
 print("SUCCESS: diwali_electricity_paradox_report.html written successfully.")
 
 # Compile to Standard A4 PDF via Chrome headless
 chrome_path = r'C:\Program Files\Google\Chrome\Application\chrome.exe'
-pdf_out = os.path.abspath('diwali_electricity_paradox_report.pdf')
-html_in = os.path.abspath('diwali_electricity_paradox_report.html')
+pdf_out = os.path.abspath('exports/diwali/diwali_electricity_paradox_report.pdf')
+html_in = os.path.abspath('reports/diwali_electricity_paradox_report.html')
 
 cmd = [
     chrome_path,
@@ -741,10 +741,10 @@ if os.path.exists(pdf_out):
         print(f"Page {i+1} dimensions: {p.rect.width:.2f} x {p.rect.height:.2f} points ({p.rect.width/72*25.4:.1f} x {p.rect.height/72*25.4:.1f} mm)")
     
     # Re-render previews of pages 1, 2, 4, 5
-    os.makedirs('report_assets/previews', exist_ok=True)
+    os.makedirs('exports/diwali/previews', exist_ok=True)
     for i, p in enumerate(doc):
         pix = p.get_pixmap(dpi=150)
-        preview_path = f'report_assets/previews/page_{i+1}.png'
+        preview_path = f'exports/diwali/previews/page_{i+1}.png'
         pix.save(preview_path)
     print("All previews updated successfully.")
     doc.close()

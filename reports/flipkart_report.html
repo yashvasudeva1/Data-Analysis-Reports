@@ -1,10 +1,4 @@
-# generate_flipkart_report.py
-import json
-
-with open('flipkart_analysis_clean.json', 'r', encoding='utf-8') as f:
-    data = json.load(f)
-
-html_content = r"""<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
@@ -15,8 +9,11 @@ html_content = r"""<!DOCTYPE html>
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
-  <link rel="stylesheet" href="hub.css" />
+  <link rel="stylesheet" href="../assets/css/hub.css" />
   <style>
+    /* ===================================================
+       CSS CUSTOM PROPERTIES (Flipkart palette)
+       =================================================== */
     :root {
       --fk-blue: #2874F0;
       --fk-yellow: #FFC200;
@@ -26,73 +23,278 @@ html_content = r"""<!DOCTYPE html>
       --fk-light-orange: #FFF3EB;
       --fk-light-yellow: #FFF9E6;
     }
-    .grid-4 { display:grid; grid-template-columns:repeat(4,1fr); gap:20px; margin-bottom:24px; }
-    @media(max-width:1100px){.grid-4{grid-template-columns:repeat(2,1fr);}}
-    @media(max-width:600px){.grid-4{grid-template-columns:1fr;}}
-    .grid-3 { display:grid; grid-template-columns:repeat(3,1fr); gap:20px; margin-bottom:24px; }
-    @media(max-width:1000px){.grid-3{grid-template-columns:repeat(2,1fr);}}
-    @media(max-width:600px){.grid-3{grid-template-columns:1fr;}}
-    .report-tabs { display:flex; gap:6px; overflow-x:auto; padding-bottom:4px; margin-bottom:24px; border-bottom:1px solid var(--border); }
-    .report-tab { padding:10px 18px; border-radius:999px; font-size:13px; font-weight:700; color:var(--text-500); background:transparent; border:none; cursor:pointer; white-space:nowrap; font-family:'Plus Jakarta Sans',sans-serif; transition:background .15s,color .15s; }
-    .report-tab:hover { background:var(--mint-100); color:var(--green-700); }
-    .report-tab.active { background:var(--green-900); color:#fff; }
-    .tab-section { display:none; }
-    .tab-section.active { display:block; }
-    .stat-pill { display:inline-flex; align-items:center; gap:4px; font-size:11.5px; font-weight:600; padding:3px 10px; border-radius:999px; background:var(--mint-100); color:var(--green-700); margin-top:10px; }
-    .stat-pill.neutral { background:var(--gray-bg); color:var(--gray-text); }
-    .stat-pill.orange  { background:#FFF0E0; color:#B35A00; }
-    .stat-pill.blue    { background:#E8F0FD; color:#1E4FA5; }
-    .stat-pill.yellow  { background:#FFF9E6; color:#9B6E00; }
-    .chart-box { background:var(--surface); border:1px solid var(--border); border-radius:var(--r-card); box-shadow:var(--shadow); padding:22px; margin-bottom:24px; }
-    .chart-box-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:16px; flex-wrap:wrap; gap:12px; }
-    .chart-box-title { font-size:15px; font-weight:700; color:var(--text-900); }
-    .chart-box-sub { font-size:12px; color:var(--text-400); margin-top:2px; }
-    .chart-canvas-wrap { position:relative; height:320px; width:100%; }
-    .chart-canvas-wrap.short { height:250px; }
-    .chart-canvas-wrap.tall  { height:380px; }
-    .chart-canvas-wrap.xtall { height:450px; }
-    .chart-grid-2 { display:grid; grid-template-columns:1fr 1fr; gap:20px; }
-    @media(max-width:900px){.chart-grid-2{grid-template-columns:1fr;}}
-    .caption-box { margin-top:14px; padding:12px 16px; background:var(--bg); border-radius:12px; font-size:12.5px; color:var(--text-500); line-height:1.5; }
-    .caption-box strong { color:var(--text-900); }
-    .exec-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; margin-bottom:24px; }
-    @media(max-width:900px){.exec-grid{grid-template-columns:1fr;}}
-    .exec-card { background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:18px 20px; display:flex; flex-direction:column; gap:6px; box-shadow:var(--shadow); }
-    .exec-card.warning  { border-left:4px solid var(--fk-orange); }
-    .exec-card.positive { border-left:4px solid var(--green-500); }
-    .exec-card.info     { border-left:4px solid var(--fk-blue); }
-    .exec-card.gold     { border-left:4px solid var(--fk-yellow); }
-    .exec-title { font-size:13px; font-weight:700; color:var(--text-900); }
-    .exec-val   { font-size:22px; font-weight:800; color:var(--text-900); font-variant-numeric:tabular-nums; }
-    .exec-desc  { font-size:12.5px; color:var(--text-500); line-height:1.5; }
-    .table-container { overflow-x:auto; border-radius:14px; border:1px solid var(--border); }
-    .data-table { width:100%; border-collapse:collapse; font-size:13px; text-align:left; }
-    .data-table th { background:var(--bg); color:var(--text-500); font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.5px; padding:12px 16px; border-bottom:1px solid var(--border); }
-    .data-table td { padding:12px 16px; border-bottom:1px solid var(--border); color:var(--text-900); }
-    .data-table tr:last-child td { border-bottom:none; }
-    .data-table tr:hover td { background:rgba(14,59,46,.02); }
-    .conclusion-box { background:var(--surface); border:1px solid var(--border); border-radius:var(--r-card); box-shadow:var(--shadow); padding:28px; margin-bottom:24px; }
-    .conclusion-card { display:flex; gap:16px; padding:18px 0; border-bottom:1px solid var(--border); }
-    .conclusion-card:last-child { border-bottom:none; padding-bottom:0; }
-    .conclusion-badge { width:36px; height:36px; border-radius:50%; background:var(--fk-blue); color:#fff; font-size:14px; font-weight:800; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
-    .conclusion-content h4 { font-size:14px; font-weight:700; color:var(--text-900); margin-bottom:4px; }
-    .conclusion-content p  { font-size:13px; color:var(--text-500); line-height:1.55; }
-    .progress-wrap { margin-bottom:12px; }
-    .progress-label { display:flex; justify-content:space-between; align-items:center; margin-bottom:4px; font-size:12.5px; font-weight:600; }
-    .progress-label span:first-child { color:var(--text-900); }
-    .progress-label span:last-child  { color:var(--text-400); }
-    .progress-bar-bg { height:7px; background:var(--bg); border-radius:999px; }
-    .progress-bar-fill { height:100%; border-radius:999px; background:linear-gradient(90deg,var(--fk-blue),#5B96F7); }
-    .badge-5g { display:inline-flex; align-items:center; gap:4px; font-size:10.5px; font-weight:700; padding:2px 8px; border-radius:999px; background:#E8F0FD; color:#1E4FA5; }
-    .badge-4g { display:inline-flex; align-items:center; gap:4px; font-size:10.5px; font-weight:700; padding:2px 8px; border-radius:999px; background:#F0F0F0; color:#606060; }
-    .badge-deal { display:inline-flex; align-items:center; gap:4px; font-size:10.5px; font-weight:700; padding:2px 8px; border-radius:999px; background:#E8FDF4; color:#1EA566; }
-    .badge-premium { display:inline-flex; align-items:center; gap:4px; font-size:10.5px; font-weight:700; padding:2px 8px; border-radius:999px; background:#FFF0E0; color:#B35A00; }
-    @media(max-width:600px){
-      .chart-canvas-wrap{height:230px;}
-      .chart-canvas-wrap.short{height:200px;}
-      .chart-canvas-wrap.tall{height:290px;}
-      .chart-box{padding:14px;}
-      .report-tab{padding:8px 14px;font-size:12px;}
+
+    /* ===================================================
+       GRID LAYOUTS
+       =================================================== */
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 20px;
+      margin-bottom: 24px;
+    }
+    @media (max-width: 1100px) { .grid-4 { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 600px)  { .grid-4 { grid-template-columns: 1fr; gap: 12px; } }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+      margin-bottom: 24px;
+    }
+    @media (max-width: 1000px) { .grid-3 { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 600px)  { .grid-3 { grid-template-columns: 1fr; gap: 12px; } }
+
+    /* ===================================================
+       REPORT TABS
+       =================================================== */
+    .report-tabs {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      margin-bottom: 24px;
+      border-bottom: 1px solid var(--border);
+      scrollbar-width: none;           /* Firefox */
+      -webkit-overflow-scrolling: touch;
+    }
+    .report-tabs::-webkit-scrollbar { display: none; } /* Chrome/Safari */
+
+    .report-tab {
+      flex-shrink: 0;                  /* prevent tab text squishing */
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-500);
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      white-space: nowrap;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      transition: background .15s, color .15s;
+    }
+    .report-tab:hover  { background: var(--mint-100); color: var(--green-700); }
+    .report-tab.active { background: var(--green-900); color: #fff; }
+
+    .tab-section        { display: none; }
+    .tab-section.active { display: block; }
+
+    /* ===================================================
+       STAT PILLS
+       =================================================== */
+    .stat-pill         { display: inline-flex; align-items: center; gap: 4px; font-size: 11.5px; font-weight: 600; padding: 3px 10px; border-radius: 999px; background: var(--mint-100); color: var(--green-700); margin-top: 10px; }
+    .stat-pill.neutral { background: var(--gray-bg);   color: var(--gray-text); }
+    .stat-pill.orange  { background: #FFF0E0;           color: #B35A00; }
+    .stat-pill.blue    { background: #E8F0FD;           color: #1E4FA5; }
+    .stat-pill.yellow  { background: #FFF9E6;           color: #9B6E00; }
+
+    /* ===================================================
+       CHART BOXES
+       =================================================== */
+    .chart-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--r-card);
+      box-shadow: var(--shadow);
+      padding: 22px;
+      margin-bottom: 24px;
+    }
+    .chart-box-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .chart-box-title { font-size: 15px; font-weight: 700; color: var(--text-900); }
+    .chart-box-sub   { font-size: 12px; color: var(--text-400); margin-top: 2px; }
+
+    .chart-canvas-wrap       { position: relative; height: 320px; width: 100%; }
+    .chart-canvas-wrap.short { height: 250px; }
+    .chart-canvas-wrap.tall  { height: 380px; }
+    .chart-canvas-wrap.xtall { height: 450px; }
+
+    .chart-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    @media (max-width: 900px) { .chart-grid-2 { grid-template-columns: 1fr; } }
+
+    .caption-box { margin-top: 14px; padding: 12px 16px; background: var(--bg); border-radius: 12px; font-size: 12.5px; color: var(--text-500); line-height: 1.5; }
+    .caption-box strong { color: var(--text-900); }
+
+    /* ===================================================
+       EXECUTIVE SUMMARY CARDS
+       =================================================== */
+    .exec-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    @media (max-width: 900px) { .exec-grid { grid-template-columns: 1fr; } }
+
+    .exec-card {
+      min-width: 0;                    /* prevent grid blowout */
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      box-shadow: var(--shadow);
+    }
+    .exec-card.warning  { border-left: 4px solid var(--fk-orange); }
+    .exec-card.positive { border-left: 4px solid var(--green-500); }
+    .exec-card.info     { border-left: 4px solid var(--fk-blue); }
+    .exec-card.gold     { border-left: 4px solid var(--fk-yellow); }
+
+    .exec-title { font-size: 13px; font-weight: 700; color: var(--text-900); }
+    .exec-val   { font-size: 22px; font-weight: 800; color: var(--text-900); font-variant-numeric: tabular-nums; }
+    .exec-desc  { font-size: 12.5px; color: var(--text-500); line-height: 1.5; }
+
+    /* ===================================================
+       DATA TABLES
+       =================================================== */
+    .table-container {
+      overflow-x: auto;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      -webkit-overflow-scrolling: touch;
+    }
+    .data-table {
+      width: 100%;
+      min-width: 480px;                /* forces scroll on narrow screens */
+      border-collapse: collapse;
+      font-size: 13px;
+      text-align: left;
+    }
+    .data-table th {
+      background: var(--bg);
+      color: var(--text-500);
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .5px;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    .data-table td {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      color: var(--text-900);
+    }
+    .data-table tr:last-child td { border-bottom: none; }
+    .data-table tr:hover td { background: rgba(14,59,46,.02); }
+
+    /* ===================================================
+       CONCLUSION / STRATEGIC INSIGHT CARDS
+       =================================================== */
+    .conclusion-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--r-card);
+      box-shadow: var(--shadow);
+      padding: 28px;
+      margin-bottom: 24px;
+    }
+    .conclusion-card {
+      display: flex;
+      gap: 16px;
+      padding: 18px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .conclusion-card:last-child { border-bottom: none; padding-bottom: 0; }
+
+    .conclusion-badge {
+      width: 36px;
+      height: 36px;
+      min-width: 36px;                 /* don't let badge shrink */
+      border-radius: 50%;
+      background: var(--fk-blue);
+      color: #fff;
+      font-size: 14px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .conclusion-content h4 { font-size: 14px; font-weight: 700; color: var(--text-900); margin-bottom: 4px; }
+    .conclusion-content p  { font-size: 13px;  color: var(--text-500); line-height: 1.55; }
+
+    /* ===================================================
+       PROGRESS BARS
+       =================================================== */
+    .progress-wrap  { margin-bottom: 12px; }
+    .progress-label { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; font-size: 12.5px; font-weight: 600; }
+    .progress-label span:first-child { color: var(--text-900); }
+    .progress-label span:last-child  { color: var(--text-400); }
+    .progress-bar-bg   { height: 7px; background: var(--bg); border-radius: 999px; }
+    .progress-bar-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--fk-blue), #5B96F7); }
+
+    /* ===================================================
+       BADGES
+       =================================================== */
+    .badge-5g      { display: inline-flex; align-items: center; gap: 4px; font-size: 10.5px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: #E8F0FD; color: #1E4FA5; }
+    .badge-4g      { display: inline-flex; align-items: center; gap: 4px; font-size: 10.5px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: #F0F0F0; color: #606060; }
+    .badge-deal    { display: inline-flex; align-items: center; gap: 4px; font-size: 10.5px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: #E8FDF4; color: #1EA566; }
+    .badge-premium { display: inline-flex; align-items: center; gap: 4px; font-size: 10.5px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: #FFF0E0; color: #B35A00; }
+
+    /* ===================================================
+       RESPONSIVE — 768px (tablets / large phones landscape)
+       =================================================== */
+    @media (max-width: 768px) {
+      .chart-canvas-wrap       { height: 260px; }
+      .chart-canvas-wrap.short { height: 210px; }
+      .chart-canvas-wrap.tall  { height: 310px; }
+      .chart-canvas-wrap.xtall { height: 350px; }
+      .chart-box               { padding: 16px; }
+      .exec-val                { font-size: 20px; }
+      .exec-card               { padding: 14px 16px; }
+      .conclusion-box          { padding: 18px; }
+      .grid-4, .grid-3         { gap: 14px; }
+    }
+
+    /* ===================================================
+       RESPONSIVE — 600px (phones portrait)
+       =================================================== */
+    @media (max-width: 600px) {
+      .chart-canvas-wrap       { height: 220px; }
+      .chart-canvas-wrap.short { height: 190px; }
+      .chart-canvas-wrap.tall  { height: 270px; }
+      .chart-canvas-wrap.xtall { height: 300px; }
+      .chart-box               { padding: 14px; }
+      .report-tab              { padding: 8px 14px; font-size: 12px; }
+      .exec-val                { font-size: 18px; }
+      .exec-card               { padding: 12px 14px; gap: 4px; }
+      .conclusion-box          { padding: 14px; }
+      .conclusion-badge        { width: 30px; height: 30px; min-width: 30px; font-size: 12px; }
+      .conclusion-content h4   { font-size: 13px; }
+      .conclusion-content p    { font-size: 12px; }
+    }
+
+    /* ===================================================
+       RESPONSIVE — 480px (small phones)
+       =================================================== */
+    @media (max-width: 480px) {
+      .chart-canvas-wrap       { height: 190px; }
+      .chart-canvas-wrap.short { height: 165px; }
+      .chart-canvas-wrap.tall  { height: 230px; }
+      .chart-canvas-wrap.xtall { height: 260px; }
+      .chart-box               { padding: 12px; margin-bottom: 16px; }
+      .chart-box-title         { font-size: 13px; }
+      .chart-box-sub           { font-size: 11px; }
+      .exec-val                { font-size: 16px; }
+      .exec-title              { font-size: 12px; }
+      .exec-desc               { font-size: 11.5px; }
+      .data-table              { font-size: 12px; }
+      .data-table th,
+      .data-table td           { padding: 9px 10px; }
+      .caption-box             { font-size: 11.5px; padding: 10px 12px; }
+      .stat-pill               { font-size: 10.5px; }
+      .conclusion-badge        { width: 28px; height: 28px; min-width: 28px; font-size: 11px; }
+      .conclusion-card         { gap: 10px; padding: 14px 0; }
     }
   </style>
 </head>
@@ -107,10 +309,10 @@ html_content = r"""<!DOCTYPE html>
     </div>
     <div class="nav-section">
       <p class="nav-eyebrow">Menu</p>
-      <a href="index.html"     class="nav-item"><span class="nav-label">Dashboard</span></a>
-      <a href="reports.html"   class="nav-item active"><span class="nav-label">Reports</span><span class="nav-badge">6</span></a>
-      <a href="datasets.html"  class="nav-item"><span class="nav-label">Datasets</span></a>
-      <a href="analytics.html" class="nav-item"><span class="nav-label">Analytics</span></a>
+      <a href="../index.html"     class="nav-item"><span class="nav-label">Dashboard</span></a>
+      <a href="../reports.html"   class="nav-item active"><span class="nav-label">Reports</span><span class="nav-badge">6</span></a>
+      <a href="../datasets.html"  class="nav-item"><span class="nav-label">Datasets</span></a>
+      <a href="../analytics.html" class="nav-item"><span class="nav-label">Analytics</span></a>
     </div>
     <div class="sidebar-spacer"></div>
   </nav>
@@ -143,8 +345,8 @@ html_content = r"""<!DOCTYPE html>
         <p>Comprehensive pricing architecture, hardware specification modeling, Ridge L2 machine learning valuation, and consumer sentiment analysis across 98 smartphones and 1.13M+ customer ratings on Flipkart.</p>
       </div>
       <div class="page-header-actions">
-        <a href="datasets.html" class="btn-outline">View Dataset</a>
-        <a href="reports.html"  class="btn-outline">&#8592; Back to Reports</a>
+        <a href="../datasets.html" class="btn-outline">View Dataset</a>
+        <a href="../reports.html"  class="btn-outline">&#8592; Back to Reports</a>
         <button class="btn-primary" onclick="window.print()">Export Report</button>
       </div>
     </div>
@@ -451,7 +653,7 @@ html_content = r"""<!DOCTYPE html>
           <div class="chart-box">
             <div class="chart-box-header">
               <div>
-                <div class="chart-box-title">&#128293; Top Undervalued Smartphones (Best Value)</div>
+                <div class="chart-box-title">Top Undervalued Smartphones (Best Value)</div>
                 <div class="chart-box-sub">Highest predicted value relative to retail price (Value Ratio &gt; 1.20)</div>
               </div>
             </div>
@@ -495,7 +697,7 @@ html_content = r"""<!DOCTYPE html>
           <div class="chart-box">
             <div class="chart-box-header">
               <div>
-                <div class="chart-box-title">&#128142; Premium Brand Markup Models (Highest Margin)</div>
+                <div class="chart-box-title">Premium Brand Markup Models (Highest Margin)</div>
                 <div class="chart-box-sub">Selling price noticeably exceeding raw specification expectation</div>
               </div>
             </div>
@@ -596,16 +798,16 @@ html_content = r"""<!DOCTYPE html>
                 </tr>
               </thead>
               <tbody>
-                <tr><td>1</td><td><strong>MOTOROLA g57 power 5G (Pantone Corsair)</strong></td><td>Motorola</td><td>&#8377;21,999</td><td><strong style="color:var(--green-700)">4.4 &#9733;</strong></td><td><strong>61,446</strong></td><td>4,406</td><td>7.17%</td></tr>
-                <tr><td>2</td><td><strong>MOTOROLA g57 power 5G (Pantone Regatta)</strong></td><td>Motorola</td><td>&#8377;21,999</td><td><strong style="color:var(--green-700)">4.4 &#9733;</strong></td><td><strong>61,446</strong></td><td>4,406</td><td>7.17%</td></tr>
-                <tr><td>3</td><td><strong>vivo T4 Lite 5G (Titanium Gold, 128GB)</strong></td><td>vivo</td><td>&#8377;20,999</td><td><strong style="color:var(--green-700)">4.3 &#9733;</strong></td><td><strong>49,970</strong></td><td>2,383</td><td>4.77%</td></tr>
-                <tr><td>4</td><td><strong>vivo T4 Lite 5G (Prism Blue, 128GB)</strong></td><td>vivo</td><td>&#8377;17,999</td><td><strong style="color:var(--green-700)">4.3 &#9733;</strong></td><td><strong>47,824</strong></td><td>2,252</td><td>4.71%</td></tr>
-                <tr><td>5</td><td><strong>vivo T4 Lite 5G (Prism Blue, 64GB)</strong></td><td>vivo</td><td>&#8377;15,999</td><td><strong style="color:var(--green-700)">4.3 &#9733;</strong></td><td><strong>47,824</strong></td><td>2,252</td><td>4.71%</td></tr>
-                <tr><td>6</td><td><strong>Apple iPhone 17 (Black, 256GB)</strong></td><td>Apple</td><td>&#8377;88,999</td><td><strong style="color:var(--green-700)">4.6 &#9733;</strong></td><td><strong>45,072</strong></td><td>3,002</td><td>6.66%</td></tr>
-                <tr><td>7</td><td><strong>Ai+ Pulse 2 (Green, 64GB)</strong></td><td>Ai+</td><td>&#8377;10,999</td><td>4.2 &#9733;</td><td><strong>33,702</strong></td><td>2,674</td><td>7.93%</td></tr>
-                <tr><td>8</td><td><strong>realme P4 Power 5G (TransOrange)</strong></td><td>realme</td><td>&#8377;29,999</td><td>4.2 &#9733;</td><td><strong>21,957</strong></td><td>1,727</td><td>7.87%</td></tr>
-                <tr><td>9</td><td><strong>Samsung Galaxy S25 5G Snapdragon (128GB)</strong></td><td>Samsung</td><td>&#8377;54,999</td><td><strong style="color:var(--green-700)">4.6 &#9733;</strong></td><td><strong>17,255</strong></td><td>1,940</td><td>11.24%</td></tr>
-                <tr><td>10</td><td><strong>HMD Vibe2 5G (Cosmic Lavender)</strong></td><td>HMD</td><td>&#8377;12,999</td><td>4.4 &#9733;</td><td><strong>9,398</strong></td><td>1,228</td><td>13.07%</td></tr>
+                <tr><td>1</td><td><strong>MOTOROLA g57 power 5G (Pantone Corsair)</strong></td><td>Motorola</td><td>&#8377;21,999</td><td><strong style="color:var(--green-700)">4.4</strong></td><td><strong>61,446</strong></td><td>4,406</td><td>7.17%</td></tr>
+                <tr><td>2</td><td><strong>MOTOROLA g57 power 5G (Pantone Regatta)</strong></td><td>Motorola</td><td>&#8377;21,999</td><td><strong style="color:var(--green-700)">4.4</strong></td><td><strong>61,446</strong></td><td>4,406</td><td>7.17%</td></tr>
+                <tr><td>3</td><td><strong>vivo T4 Lite 5G (Titanium Gold, 128GB)</strong></td><td>vivo</td><td>&#8377;20,999</td><td><strong style="color:var(--green-700)">4.3</strong></td><td><strong>49,970</strong></td><td>2,383</td><td>4.77%</td></tr>
+                <tr><td>4</td><td><strong>vivo T4 Lite 5G (Prism Blue, 128GB)</strong></td><td>vivo</td><td>&#8377;17,999</td><td><strong style="color:var(--green-700)">4.3</strong></td><td><strong>47,824</strong></td><td>2,252</td><td>4.71%</td></tr>
+                <tr><td>5</td><td><strong>vivo T4 Lite 5G (Prism Blue, 64GB)</strong></td><td>vivo</td><td>&#8377;15,999</td><td><strong style="color:var(--green-700)">4.3</strong></td><td><strong>47,824</strong></td><td>2,252</td><td>4.71%</td></tr>
+                <tr><td>6</td><td><strong>Apple iPhone 17 (Black, 256GB)</strong></td><td>Apple</td><td>&#8377;88,999</td><td><strong style="color:var(--green-700)">4.6</strong></td><td><strong>45,072</strong></td><td>3,002</td><td>6.66%</td></tr>
+                <tr><td>7</td><td><strong>Ai+ Pulse 2 (Green, 64GB)</strong></td><td>Ai+</td><td>&#8377;10,999</td><td>4.2</td><td><strong>33,702</strong></td><td>2,674</td><td>7.93%</td></tr>
+                <tr><td>8</td><td><strong>realme P4 Power 5G (TransOrange)</strong></td><td>realme</td><td>&#8377;29,999</td><td>4.2</td><td><strong>21,957</strong></td><td>1,727</td><td>7.87%</td></tr>
+                <tr><td>9</td><td><strong>Samsung Galaxy S25 5G Snapdragon (128GB)</strong></td><td>Samsung</td><td>&#8377;54,999</td><td><strong style="color:var(--green-700)">4.6</strong></td><td><strong>17,255</strong></td><td>1,940</td><td>11.24%</td></tr>
+                <tr><td>10</td><td><strong>HMD Vibe2 5G (Cosmic Lavender)</strong></td><td>HMD</td><td>&#8377;12,999</td><td>4.4</td><td><strong>9,398</strong></td><td>1,228</td><td>13.07%</td></tr>
               </tbody>
             </table>
           </div>
@@ -700,8 +902,8 @@ html_content = r"""<!DOCTYPE html>
   </div><!-- /main -->
 </div><!-- /app-shell -->
 
-<script src="reports-data.js"></script>
-<script src="hub.js"></script>
+<script src="../assets/js/reports-data.js"></script>
+<script src="../assets/js/hub.js"></script>
 <script>
 /* ── TAB SWITCHER ─────────────────────────────────────── */
 function switchTab(btn, targetId) {
@@ -952,9 +1154,3 @@ new Chart(document.getElementById('chartRatingsBubble'), {
 </script>
 </body>
 </html>
-"""
-
-with open('flipkart_report.html', 'w', encoding='utf-8') as f:
-    f.write(html_content)
-
-print('flipkart_report.html generated successfully!')

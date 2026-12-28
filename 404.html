@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Page Not Found - Analysis Hub</title>
+  <script>
+    // Report pages moved into reports/: keep old links working.
+    var old = location.pathname.match(/^(.*\/)(\w+_report\.html)$/);
+    if (old && !/\/reports\/$/.test(old[1])) location.replace(old[1] + 'reports/' + old[2] + location.search + location.hash);
+  </script>
+</head>
+<body style="font-family: system-ui, sans-serif; padding: 40px;">
+  <h1>Page Not Found</h1>
+  <p>This address doesn’t match any page. <a href="/" id="home">Go to the dashboard</a>.</p>
+  <script>
+    // GitHub Pages serves the site under /<repository>/.
+    if (location.hostname.endsWith('.github.io')) document.getElementById('home').href = '/' + location.pathname.split('/')[1] + '/';
+  </script>
+</body>
+</html>

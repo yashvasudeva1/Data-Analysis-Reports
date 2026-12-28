@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="hub.css" />
+  <link rel="stylesheet" href="assets/css/hub.css" />
   <style>
     .help-wrap { max-width: 840px; }
     
@@ -20,22 +20,16 @@
     .faq-item:hover { border-color: var(--green-300); }
     
     .faq-question {
+      list-style: none;
       padding: 16px 20px; font-size: 14.5px; font-weight: 700; color: var(--text-900);
       cursor: pointer; display: flex; justify-content: space-between; align-items: center;
       background: var(--surface);
     }
-    .faq-question::after {
-      content: '+'; font-size: 18px; color: var(--green-700); font-weight: 400;
-      transition: transform .2s;
-    }
-    .faq-item.open .faq-question::after { content: '−'; transform: rotate(180deg); }
-    
-    .faq-answer {
-      padding: 0 20px; max-height: 0; overflow: hidden;
-      font-size: 13.5px; color: var(--text-500); line-height: 1.6;
-      transition: max-height .3s ease, padding .3s ease;
-    }
-    .faq-item.open .faq-answer { max-height: 200px; padding: 0 20px 20px; }
+    .faq-question::after { content: '+'; font-size: 18px; color: var(--green-700); font-weight: 400; }
+    .faq-item[open] .faq-question::after { content: '−'; }
+    .faq-question::-webkit-details-marker { display: none; }
+    .faq-answer { padding: 0 20px 20px; font-size: 13.5px; color: var(--text-500); line-height: 1.6; max-width: 70ch; }
+    .faq-answer a { text-decoration: underline; }
   </style>
 </head>
 <body>
@@ -81,39 +75,26 @@
         <!-- FAQs -->
         <h2 style="font-size: 18px; font-weight: 700; margin-bottom: 20px;">Frequently Asked Questions</h2>
         
-        <div class="faq-item">
-          <div class="faq-question">How do I upload a new dataset?</div>
-          <div class="faq-answer">
-            Navigate to the <strong>Datasets</strong> page from the sidebar menu. You can drag and drop your CSV, JSON, or Excel files into the upload zone, or click it to browse your computer.
-          </div>
-        </div>
-        
-        <div class="faq-item">
-          <div class="faq-question">What file formats are supported?</div>
-          <div class="faq-answer">
-            Analysis Hub supports parsing for .csv, .json, .xlsx, and .xls files. Raw dataset sources from portals like Kaggle and Data.gov.in are supported.
-          </div>
-        </div>
-        
-        <div class="faq-item">
-          <div class="faq-question">How long does report processing take?</div>
-          <div class="faq-answer">
-            Standard datasets (under 10MB) typically process within 30 seconds. Larger datasets or complex predictive models (like the Crime Analysis and CPI Forecasts) may take a few minutes. You can monitor progress on the Dashboard.
-          </div>
-        </div>
-        
-        <div class="faq-item">
-          <div class="faq-question">Can I export my charts and reports?</div>
-          <div class="faq-answer">
-            Yes, when viewing any generated report, click the "Export Report" button in the top right corner to print or save the document as a PDF.
-          </div>
-        </div>
-        
+        <details class="faq-item">
+          <summary class="faq-question">How do I add a new dataset or report?</summary>
+          <div class="faq-answer">Add the report page to <strong>reports/</strong>, then append one entry to <strong>assets/js/reports-data.js</strong>. The dashboard, reports, datasets and analytics pages read from that file.</div>
+        </details>
+
+        <details class="faq-item">
+          <summary class="faq-question">Where does the data come from?</summary>
+          <div class="faq-answer">Each dataset links to its public source on the <a href="datasets.html">Datasets</a> page. Raw files aren’t stored in the repository.</div>
+        </details>
+
+        <details class="faq-item">
+          <summary class="faq-question">Can I export reports?</summary>
+          <div class="faq-answer">Open a report and select “Export Report” to print it or save it as a PDF.</div>
+        </details>
+
       </div>
     </div>
   </div>
 </div>
 
-<script src="hub.js"></script>
+<script src="assets/js/hub.js"></script>
 </body>
 </html>

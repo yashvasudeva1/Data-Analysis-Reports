@@ -282,7 +282,7 @@ export_data = {
     'camera_dist': df_raw['rear_cam_mp'].value_counts().to_dict(),
 }
 
-with open('flipkart_analysis_clean.json', 'w', encoding='utf-8') as f:
+with open('data/flipkart_analysis_clean.json', 'w', encoding='utf-8') as f:
     json.dump(export_data, f, indent=2)
 
 # Also save cleaned csv for record

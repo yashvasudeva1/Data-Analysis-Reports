@@ -17,6 +17,25 @@ In total, **over 350,000+ lines of raw dataset records** have been cleaned, engi
 
 ---
 
+## Project Layout
+
+```
+index.html, reports.html, datasets.html,
+analytics.html, settings.html, help.html   Hub pages
+404.html                                   Redirects pre-reorganisation report links
+assets/css, assets/js, assets/img          Shared styles, scripts, report figures
+reports/                                   One page per analysis
+scripts/                                   Python pipelines and report generators
+exports/                                   Generated PDF and PNG deliverables
+docs/                                      Design system
+```
+
+Run scripts from the repository root, e.g. `python scripts/run_flipkart_analysis.py`. Raw data and intermediate JSON stay local and are git-ignored.
+
+Preview locally with `python -m http.server 8000`.
+
+---
+
 ## 1. CPI Inflation Analysis (2013–2025)
 * **Domain:** Macroeconomics
 * **Dataset:** 156 months, 11 sectors (General Index, Food & Bev, Housing, Health, etc.)

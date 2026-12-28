@@ -1,6 +1,9 @@
 // hub.js - Shared Navigation, Mobile Drawer & Utilities for Analysis Hub
 // Requires reports-data.js to be loaded first (provides REPORTS and HUB_STATS).
 
+// Site root, derived from this script's URL so pages in reports/ link correctly.
+const ROOT = new URL('../../', document.currentScript.src).href;
+
 // ── Default User Identity ────────────────────────────────────
 const USER_IDENTITY = {
   name:   'Yash Vasudeva',
@@ -16,24 +19,54 @@ function bText(s)  { return s === 'in_progress' ? 'In Progress' : s.charAt(0).to
 
 document.addEventListener('DOMContentLoaded', () => {
 
-  // ── Active nav item ───────────────────────────────────────
-  const file = window.location.pathname.split('/').pop() || 'index.html';
-  const navMap = {
-    'index.html':    'nav-dashboard',
-    '':              'nav-dashboard',
-    'reports.html':  'nav-reports',
-    'datasets.html': 'nav-datasets',
-    'analytics.html':'nav-analytics',
-    'settings.html': 'nav-settings',
-    'help.html':     'nav-help',
+  // ── Navigation: one template for sidebar and mobile drawer ─
+  const path = location.pathname;
+  const file = path.includes('/reports/') ? 'reports.html' : (path.split('/').pop() || 'index.html');
+  const reportCount = (typeof HUB_STATS !== 'undefined') ? HUB_STATS.total : '';
+  const link = (href, label, badge) => {
+    const current = file === href || file + '.html' === href;
+    return `<a href="${ROOT}${href}" class="nav-item${current ? ' active' : ''}"${current ? ' aria-current="page"' : ''}><span class="nav-label">${label}</span>${badge ? `<span class="nav-badge">${badge}</span>` : ''}</a>`;
   };
-  const activeEl = document.getElementById(navMap[file]);
-  if (activeEl) activeEl.classList.add('active');
+  const navHTML = `
+    <div class="nav-section">
+      <p class="nav-eyebrow">Menu</p>
+      ${link('index.html', 'Dashboard')}
+      ${link('reports.html', 'Reports', reportCount)}
+      ${link('datasets.html', 'Datasets')}
+      ${link('analytics.html', 'Analytics')}
+    </div>
+    <div class="sidebar-divider"></div>
+    <div class="nav-section">
+      <p class="nav-eyebrow">General</p>
+      ${link('settings.html', 'Profile')}
+      ${link('help.html', 'Help')}
+    </div>`;
 
-  // ── Update nav badge count from live data ─────────────────
-  const count = (typeof HUB_STATS !== 'undefined') ? HUB_STATS.total : '';
-  document.querySelectorAll('.nav-badge').forEach(el => {
-    if (count !== '') el.textContent = count;
+  const sidebar = document.querySelector('.sidebar');
+  if (sidebar) {
+    sidebar.setAttribute('aria-label', 'Main');
+    sidebar.innerHTML = `<div class="sidebar-logo"><div class="logo-name" translate="no">Analysis Hub</div><div class="logo-sub">Data Reports</div></div>${navHTML}`;
+  }
+
+  // ── Skip link ─────────────────────────────────────────────
+  const content = document.querySelector('.content');
+  if (content) {
+    content.id = content.id || 'main-content';
+    content.tabIndex = -1;
+    content.setAttribute('role', 'main');
+    const skip = document.createElement('a');
+    skip.className = 'skip-link';
+    skip.href = '#' + content.id;
+    skip.textContent = 'Skip to content';
+    document.body.prepend(skip);
+  }
+
+  // ── Name canvas charts for screen readers ─────────────────
+  document.querySelectorAll('canvas:not([aria-label])').forEach(c => {
+    const box = c.closest('.card, .chart-box');
+    const title = box && box.querySelector('.card-title, .chart-box-title, h2, h3');
+    c.setAttribute('role', 'img');
+    c.setAttribute('aria-label', title ? title.textContent.trim() + ' chart' : 'Chart');
   });
 
   // ── Mobile Menu Toggle & Navigation Drawer ────────────────
@@ -47,59 +80,42 @@ document.addEventListener('DOMContentLoaded', () => {
     menuBtn.innerHTML = '&#9776;';
     topbar.insertBefore(menuBtn, topbar.firstChild);
 
-    const reportCount = (typeof HUB_STATS !== 'undefined') ? HUB_STATS.total : '';
-
-    const backdrop = document.createElement('div');
+    // <dialog> gives focus trapping, Escape and focus return for free.
+    const backdrop = document.createElement('dialog');
     backdrop.className = 'mobile-nav-backdrop';
+    backdrop.id = 'mobile-nav-drawer';
+    backdrop.setAttribute('aria-label', 'Navigation menu');
     backdrop.innerHTML = `
-      <div class="mobile-nav-drawer" id="mobile-nav-drawer" role="dialog" aria-modal="true" aria-label="Navigation menu">
+      <div class="mobile-nav-drawer">
         <div class="mobile-drawer-header">
           <div>
-            <div class="logo-name" style="font-size:16px">Analysis Hub</div>
+            <div class="logo-name" translate="no">Analysis Hub</div>
             <div class="logo-sub">Data Reports</div>
           </div>
-          <button class="mobile-drawer-close">&#10005;</button>
+          <button type="button" class="mobile-drawer-close" aria-label="Close menu">&#10005;</button>
         </div>
-        <div class="nav-section">
-          <p class="nav-eyebrow">Menu</p>
-          <a href="index.html"    class="nav-item ${file === 'index.html' || file === '' ? 'active' : ''}"><span class="nav-label">Dashboard</span></a>
-          <a href="reports.html"  class="nav-item ${file === 'reports.html'  ? 'active' : ''}"><span class="nav-label">Reports</span>${reportCount !== '' ? `<span class="nav-badge">${reportCount}</span>` : ''}</a>
-          <a href="datasets.html" class="nav-item ${file === 'datasets.html' ? 'active' : ''}"><span class="nav-label">Datasets</span></a>
-          <a href="analytics.html" class="nav-item ${file === 'analytics.html' ? 'active' : ''}"><span class="nav-label">Analytics</span></a>
-        </div>
-        <div class="sidebar-divider"></div>
-        <div class="nav-section">
-          <p class="nav-eyebrow">General</p>
-          <a href="settings.html" class="nav-item ${file === 'settings.html' ? 'active' : ''}"><span class="nav-label">Settings</span></a>
-          <a href="help.html"     class="nav-item ${file === 'help.html'     ? 'active' : ''}"><span class="nav-label">Help</span></a>
-        </div>
-      </div>
-    `;
+        ${navHTML}
+      </div>`;
     document.body.appendChild(backdrop);
 
-    const closeBtn = backdrop.querySelector('.mobile-drawer-close');
-    closeBtn.setAttribute('aria-label', 'Close menu');
-    const toggleMenu = (open) => {
-      backdrop.classList.toggle('open', open);
-      document.body.classList.toggle('mobile-menu-open', open);
-      menuBtn.setAttribute('aria-expanded', String(open));
-      if (open) closeBtn.focus();
-      else menuBtn.focus();
-    };
-
-    menuBtn.addEventListener('click', () => toggleMenu(true));
-    closeBtn.addEventListener('click', () => toggleMenu(false));
-    backdrop.addEventListener('click', (e) => {
-      if (e.target === backdrop) toggleMenu(false);
+    menuBtn.addEventListener('click', () => {
+      backdrop.showModal();
+      menuBtn.setAttribute('aria-expanded', 'true');
     });
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && backdrop.classList.contains('open')) toggleMenu(false);
-    });
+    backdrop.querySelector('.mobile-drawer-close').addEventListener('click', () => backdrop.close());
+    backdrop.addEventListener('click', (e) => { if (e.target === backdrop) backdrop.close(); });
+    backdrop.addEventListener('close', () => menuBtn.setAttribute('aria-expanded', 'false'));
   }
 
   // ── Global search ──────────────────────────────────────────
   const searchEl = document.getElementById('search-input');
   if (searchEl) {
+    searchEl.type = 'search';
+    searchEl.name = 'q';
+    searchEl.autocomplete = 'off';
+    searchEl.setAttribute('aria-label', searchEl.placeholder || 'Search');
+    const hint = document.querySelector('.search-kbd');
+    if (hint) hint.textContent = '/';
     const handleSearch = (query) => {
       const q = query.trim().toLowerCase();
       document.querySelectorAll('[data-search]').forEach(el => {
@@ -121,7 +137,7 @@ document.addEventListener('DOMContentLoaded', () => {
     };
     searchEl.addEventListener('input', e => handleSearch(e.target.value));
     document.addEventListener('keydown', e => {
-      if ((e.metaKey || e.ctrlKey) && e.key === 'f') {
+      if (e.key === '/' && !e.target.closest('input, textarea, select')) {
         e.preventDefault(); searchEl.focus(); searchEl.select();
       }
       if (e.key === 'Escape' && document.activeElement === searchEl) {
@@ -140,12 +156,25 @@ document.addEventListener('DOMContentLoaded', () => {
     reportSearch.addEventListener('input', e => { searchEl.value = e.target.value; });
   }
 
+  // ── Label unlabelled report controls, expose tab state ────
+  document.querySelectorAll('.content input, .content select').forEach(el => {
+    if (el.labels.length || el.hasAttribute('aria-label')) return;
+    const label = el.parentElement.querySelector('label') || el.previousElementSibling;
+    el.setAttribute('aria-label', (label && label.textContent.trim()) || el.placeholder || el.id);
+  });
+  const syncPressed = () => document.querySelectorAll('.report-tab, .map-btn')
+    .forEach(b => b.setAttribute('aria-pressed', b.classList.contains('active')));
+  syncPressed();
+  document.addEventListener('click', syncPressed);
+
   // ── Filter tabs ────────────────────────────────────────────
   document.querySelectorAll('.filter-tab').forEach(tab => {
+    tab.setAttribute('aria-pressed', tab.classList.contains('active'));
     tab.addEventListener('click', () => {
       const group = tab.closest('.filter-tabs');
       if (group) group.querySelectorAll('.filter-tab').forEach(t => t.classList.remove('active'));
       tab.classList.add('active');
+      if (group) group.querySelectorAll('.filter-tab').forEach(t => t.setAttribute('aria-pressed', t === tab));
       const filter = tab.dataset.filter;
       const grid   = tab.dataset.target ? document.getElementById(tab.dataset.target) : null;
       if (!grid) return;
@@ -155,38 +184,9 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
-  // ── Settings tabs ──────────────────────────────────────────
-  document.querySelectorAll('.settings-tab').forEach(tab => {
-    tab.addEventListener('click', () => {
-      document.querySelectorAll('.settings-tab').forEach(t => t.classList.remove('active'));
-      document.querySelectorAll('.settings-panel').forEach(p => p.classList.remove('active'));
-      tab.classList.add('active');
-      const panel = document.getElementById(tab.dataset.panel);
-      if (panel) panel.classList.add('active');
-    });
-  });
-
-  // ── FAQ accordion ──────────────────────────────────────────
-  document.querySelectorAll('.faq-item').forEach(item => {
-    const q = item.querySelector('.faq-question');
-    if (q) q.addEventListener('click', () => item.classList.toggle('open'));
-  });
-
   // ── User Identity Population ───────────────────────────────
   document.querySelectorAll('.user-name').forEach(el => el.textContent = USER_IDENTITY.name);
   document.querySelectorAll('.user-email').forEach(el => el.textContent = USER_IDENTITY.email);
   document.querySelectorAll('.user-avatar').forEach(el => el.textContent = USER_IDENTITY.avatar);
 
-  const avatarCircle = document.querySelector('.user-avatar-circle');
-  if (avatarCircle) avatarCircle.textContent = USER_IDENTITY.avatar;
-
-  // Populate settings form fields
-  const nameInput  = document.getElementById('setting-name');
-  const roleInput  = document.getElementById('setting-role');
-  const bioInput   = document.getElementById('setting-bio');
-  const emailInput = document.getElementById('setting-email');
-  if (nameInput)  nameInput.value  = USER_IDENTITY.name;
-  if (roleInput)  roleInput.value  = USER_IDENTITY.role;
-  if (bioInput)   bioInput.value   = USER_IDENTITY.bio;
-  if (emailInput) emailInput.value = USER_IDENTITY.email;
 });

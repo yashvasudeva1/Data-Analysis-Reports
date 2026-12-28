@@ -29,7 +29,7 @@ diwali_dates = {
 }
 
 # Create output dir for report assets
-os.makedirs('report_assets', exist_ok=True)
+os.makedirs('assets/img/diwali', exist_ok=True)
 
 # ------------------------------------------------------------------------------
 # FIGURE 1: 11-YEAR HISTORICAL CONTRACTION & ABSOLUTE ENERGY LOSS (PAGE 1)
@@ -87,7 +87,7 @@ for spine in ax1.spines.values():
     spine.set_color('#CBD5E1')
 
 plt.tight_layout()
-fig1.savefig('report_assets/fig1_decadal_trend.png', dpi=300)
+fig1.savefig('assets/img/diwali/fig1_decadal_trend.png', dpi=300)
 plt.close(fig1)
 
 # ------------------------------------------------------------------------------
@@ -144,7 +144,7 @@ for spine in ax2.spines.values():
     spine.set_color('#CBD5E1')
 
 plt.tight_layout()
-fig2.savefig('report_assets/fig2_festive_trajectory.png', dpi=300)
+fig2.savefig('assets/img/diwali/fig2_festive_trajectory.png', dpi=300)
 plt.close(fig2)
 
 # ------------------------------------------------------------------------------
@@ -222,7 +222,7 @@ for spine in ax3.spines.values():
     spine.set_color('#CBD5E1')
 
 plt.tight_layout()
-fig3.savefig('report_assets/fig3_state_divergence_census.png', dpi=300)
+fig3.savefig('assets/img/diwali/fig3_state_divergence_census.png', dpi=300)
 plt.close(fig3)
 
 # ------------------------------------------------------------------------------
@@ -282,7 +282,7 @@ for spine in ax4b.spines.values():
     spine.set_color('#CBD5E1')
 
 plt.tight_layout()
-fig4.savefig('report_assets/fig4_load_physics_sankey.png', dpi=300)
+fig4.savefig('assets/img/diwali/fig4_load_physics_sankey.png', dpi=300)
 plt.close(fig4)
 
-print("SUCCESS: All 4 report figures generated in report_assets/")
+print("SUCCESS: All 4 report figures generated in assets/img/diwali/")

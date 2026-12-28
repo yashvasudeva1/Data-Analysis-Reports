@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="hub.css" />
+  <link rel="stylesheet" href="assets/css/hub.css" />
   <style>
     /* ── STAT ROW ─────────────────────────────────────────── */
     .stat-row {
@@ -24,6 +24,7 @@
     }
     .stat-pill {
       display: inline-flex;
+      align-self: flex-start;
       align-items: center;
       gap: 5px;
       background: var(--mint-100);
@@ -88,53 +89,6 @@
     .report-title-text { font-size: 13.5px; font-weight: 600; color: var(--text-900); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .report-date       { font-size: 11.5px; color: var(--text-400); margin-top: 1px; }
 
-    /* ── ROW 3 ────────────────────────────────────────────── */
-    .cards-row-3 {
-      display: grid;
-      grid-template-columns: 1.5fr 1.1fr 1.1fr;
-      gap: 20px;
-      align-items: stretch;
-    }
-
-    /* Category list */
-    .cat-row { display: flex; align-items: center; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid var(--border); gap: 10px; }
-    .cat-row:last-child { border-bottom: none; }
-    .cat-info { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; }
-    .cat-badge-sm { font-size: 11.5px; font-weight: 700; padding: 4px 10px; border-radius: 999px; flex-shrink: 0; white-space: nowrap; }
-    .cat-title-text { font-size: 13px; font-weight: 600; color: var(--text-900); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .cat-row .source-link { font-size: 11.5px; max-width: 140px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex-shrink: 0; }
-
-    /* Donut */
-    .donut-wrap { position: relative; width: 130px; height: 130px; margin: 0 auto 16px; }
-    .donut-wrap svg { transform: rotate(-90deg); }
-    .donut-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
-    .donut-pct     { font-size: 24px; font-weight: 800; color: var(--text-900); font-variant-numeric: tabular-nums; }
-    .donut-caption { font-size: 10px; color: var(--text-400); font-weight: 500; }
-    .donut-legend  { display: flex; flex-direction: column; gap: 7px; }
-    .donut-legend-item { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--text-500); }
-    .legend-dot    { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
-
-    /* Live card */
-    .live-card { background: var(--green-900); border-color: transparent; position: relative; overflow: hidden; }
-    .live-card::before {
-      content: ''; position: absolute; inset: 0; pointer-events: none;
-      background-image: repeating-linear-gradient(0deg, transparent, transparent 28px, rgba(255,255,255,.025) 28px, rgba(255,255,255,.025) 29px),
-                        repeating-linear-gradient(90deg, transparent, transparent 28px, rgba(255,255,255,.025) 28px, rgba(255,255,255,.025) 29px);
-    }
-    .live-badge { display: inline-flex; align-items: center; gap: 6px; background: rgba(255,255,255,.12); color: rgba(255,255,255,.7); font-size: 11px; font-weight: 600; padding: 3px 10px; border-radius: 999px; margin-bottom: 12px; }
-    .live-dot   { width: 6px; height: 6px; border-radius: 50%; background: #4ADE80; animation: pulse 1.5s infinite; }
-    @keyframes pulse { 0%,100%{ opacity:1; } 50%{ opacity:.3; } }
-    .live-title { font-size: 14px; font-weight: 700; color: rgba(255,255,255,.9); margin-bottom: 4px; }
-    .live-file  { font-size: 11.5px; color: rgba(255,255,255,.45); margin-bottom: 18px; font-style: italic; }
-    .live-prog-label { display: flex; justify-content: space-between; font-size: 11px; color: rgba(255,255,255,.5); margin-bottom: 6px; }
-    .live-prog-bar   { height: 6px; background: rgba(255,255,255,.12); border-radius: 999px; overflow: hidden; margin-bottom: 16px; }
-    .live-prog-fill  { height: 100%; width: 100%; background: linear-gradient(90deg, var(--green-500), var(--green-300)); border-radius: 999px; }
-    .live-pct   { font-size: 38px; font-weight: 800; color: #fff; font-variant-numeric: tabular-nums; line-height: 1; margin-bottom: 16px; }
-    .live-controls { display: flex; gap: 10px; }
-    .live-btn { padding: 9px 18px; border-radius: 999px; font-size: 12px; font-weight: 600; cursor: pointer; border: none; font-family: 'Plus Jakarta Sans', sans-serif; transition: opacity .15s; min-height: 40px; }
-    .live-btn:hover { opacity: .85; }
-    .live-btn.pause { background: #fff; color: var(--green-900); }
-
     /* ── LAPTOP / MEDIUM SCREENS (1024px to 1340px) ────────── */
     @media (max-width: 1340px) {
       .stat-row {
@@ -160,20 +114,6 @@
       #featured-card > div { flex: 1; min-width: 0; }
       #featured-card .cta-btn { width: auto; min-width: 180px; margin-top: 0; }
 
-      .cards-row-3 {
-        grid-template-columns: 1.2fr 1fr 1fr;
-        gap: 16px;
-      }
-    }
-
-    @media (max-width: 1120px) {
-      .cards-row-3 {
-        grid-template-columns: 1fr 1fr;
-        gap: 16px;
-      }
-      .cards-row-3 > .card:first-child {
-        grid-column: 1 / -1;
-      }
     }
 
     /* ── TABLET SCREENS (601px to 900px) ───────────────────── */
@@ -203,13 +143,6 @@
       }
       #featured-card .cta-btn { width: 100%; min-width: auto; }
 
-      .cards-row-3 {
-        grid-template-columns: 1fr;
-        gap: 14px;
-      }
-      .cards-row-3 > .card:first-child {
-        grid-column: auto;
-      }
     }
 
     /* ── MOBILE PHONES (<= 600px) ──────────────────────────── */
@@ -240,9 +173,6 @@
       }
       .event-name { font-size: 15px; }
       .event-meta { font-size: 12px; margin-bottom: 16px; }
-      .live-pct   { font-size: 32px; }
-      .live-controls .live-btn { width: 100%; text-align: center; }
-
       .cat-row { padding: 10px 0; }
       .cat-row .source-link { max-width: 100px; font-size: 11px; }
     }
@@ -321,7 +251,7 @@
       <div class="cards-row-2">
 
         <!-- Featured Report -->
-        <div class="card" style="display:flex; flex-direction:column; justify-content:space-between;" id="featured-card"></div>
+        <div class="card" id="featured-card"></div>
 
         <!-- Published Reports list -->
         <div class="card">
@@ -343,31 +273,12 @@
 
       </div>
 
-      <!-- ROW 3 -->
-      <div class="cards-row-3">
-
-        <!-- Active Categories -->
-        <div class="card">
-          <div class="card-header">
-            <span class="card-title">Active Categories</span>
-            <a href="reports.html" class="btn-outline btn-sm">Explore</a>
-          </div>
-          <div id="category-list"></div>
-        </div>
-
-        <!-- Donut -->
-        <div class="card" id="donut-card"></div>
-
-        <!-- Live card -->
-        <div class="card live-card" id="live-card"></div>
-      </div>
-
     </div><!-- /content -->
   </div><!-- /main -->
 </div><!-- /app-shell -->
 
-<script src="reports-data.js"></script>
-<script src="hub.js"></script>
+<script src="assets/js/reports-data.js"></script>
+<script src="assets/js/hub.js"></script>
 <script>
 /* ── STAT ROW ──────────────────────────────────────────── */
 (function () {
@@ -437,63 +348,10 @@ document.getElementById('dataset-list').innerHTML = REPORTS.map(r => {
         <span class="cat-badge-sm" style="background:${r.categoryColors.bg}; color:${r.categoryColors.text};">${d.size}</span>
         <span class="cat-title-text" title="${d.name}">${d.name}</span>
       </div>
-      <a href="${d.sourceUrl}" target="_blank" class="source-link" title="${d.portal}">${d.portal} &nearr;</a>
+      <a href="${d.sourceUrl}" target="_blank" rel="noopener" class="source-link" title="${d.portal}">${d.portal} &nearr;</a>
     </div>`;
 }).join('');
 
-/* ── ACTIVE CATEGORIES LIST ────────────────────────────── */
-document.getElementById('category-list').innerHTML = REPORTS.map(r => `
-  <div class="cat-row" data-search="${r.title} ${r.categoryLabel}">
-    <div class="cat-info">
-      <span class="cat-badge-sm" style="background:${r.categoryColors.bg}; color:${r.categoryColors.text};">${r.categoryLabel}</span>
-      <span class="cat-title-text">${r.title}</span>
-    </div>
-    <span class="badge ${bClass(r.status)}" style="flex-shrink:0;">${bText(r.status)}</span>
-  </div>`).join('');
-
-/* ── DONUT CHART ───────────────────────────────────────── */
-(function () {
-  const s = HUB_STATS;
-  const pct = s.total > 0 ? Math.round((s.completed / s.total) * 100) : 0;
-  const radius = 50, circ = 2 * Math.PI * radius;
-  const dash = (circ * pct / 100).toFixed(2);
-  document.getElementById('donut-card').innerHTML = `
-    <div class="card-title" style="margin-bottom:16px">Analysis Status</div>
-    <div class="donut-wrap">
-      <svg width="130" height="130" viewBox="0 0 130 130">
-        <circle cx="65" cy="65" r="${radius}" fill="none" stroke="#ECEEED" stroke-width="14"/>
-        <circle cx="65" cy="65" r="${radius}" fill="none" stroke="#0E3B2E" stroke-width="14"
-          stroke-dasharray="${dash} ${(circ - parseFloat(dash)).toFixed(2)}"
-          stroke-dashoffset="0" stroke-linecap="round"/>
-      </svg>
-      <div class="donut-center">
-        <span class="donut-pct">${pct}%</span>
-        <span class="donut-caption">Completed</span>
-      </div>
-    </div>
-    <div class="donut-legend">
-      <div class="donut-legend-item"><div class="legend-dot" style="background:var(--green-900)"></div>Completed (${s.completed})</div>
-      <div class="donut-legend-item"><div class="legend-dot" style="background:var(--green-500)"></div>In Progress (${s.inProgress})</div>
-      <div class="donut-legend-item"><div class="legend-dot" style="background:var(--border)"></div>Pending (${s.pending})</div>
-    </div>
-  `;
-})();
-
-/* ── LIVE CARD ─────────────────────────────────────────── */
-(function () {
-  const s = HUB_STATS;
-  document.getElementById('live-card').innerHTML = `
-    <div class="live-badge"><div class="live-dot"></div>Live System</div>
-    <div class="live-title">System Ready</div>
-    <div class="live-file">${s.total} Reports Synchronized</div>
-    <div class="live-prog-label"><span>Status</span><span>100%</span></div>
-    <div class="live-prog-bar"><div class="live-prog-fill"></div></div>
-    <div class="live-pct">100%</div>
-    <div class="live-controls">
-      <button class="live-btn pause" onclick="alert('System operational.')">Status</button>
-    </div>
-  `;
-})();
 </script>
 </body>
 </html>

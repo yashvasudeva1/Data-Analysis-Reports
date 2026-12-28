@@ -262,7 +262,7 @@ export_dict = {
     'top_rated_volume': df_raw.sort_values(by='num_ratings', ascending=False)[['title', 'brand_clean', 'price_inr', 'rating', 'num_ratings', 'num_reviews']].head(10).to_dict(orient='records'),
 }
 
-with open('flipkart_analysis_results.json', 'w', encoding='utf-8') as f:
+with open('data/flipkart_analysis_results.json', 'w', encoding='utf-8') as f:
     json.dump(export_dict, f, indent=2)
 
 print('\nAnalysis finished! Results saved to flipkart_analysis_results.json')

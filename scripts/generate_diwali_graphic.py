@@ -441,9 +441,9 @@ ax_footer.text(0.03, 0.10, 'Data: Grid-India / NLDC Open Data (3,955 Days, 132,6
                fontsize=8.5, color='#94A3B8', transform=ax_footer.transAxes, zorder=2)
 
 # Save Outputs
-png_out = 'diwali_electricity_paradox.png'
-pdf_out = 'diwali_electricity_paradox.pdf'
-web_out = 'diwali_electricity_paradox_web.png'
+png_out = 'exports/diwali/diwali_electricity_paradox.png'
+pdf_out = 'exports/diwali/diwali_electricity_paradox.pdf'
+web_out = 'exports/diwali/diwali_electricity_paradox_web.png'
 
 print(f"Rendering updated high-resolution graphic to {png_out} and {pdf_out}...")
 fig.savefig(png_out, dpi=300, bbox_inches='tight', facecolor='#F8FAFC')

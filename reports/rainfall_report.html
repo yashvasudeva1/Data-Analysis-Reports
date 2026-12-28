@@ -8,8 +8,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-  <link rel="stylesheet" href="hub.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <link rel="stylesheet" href="../assets/css/hub.css" />
   <style>
     /* ── RAINFALL REPORT STYLES ──────────────────────────── */
     .grid-4 {
@@ -130,10 +130,10 @@
     <div class="sidebar-logo"><div class="logo-name">Analysis Hub</div><div class="logo-sub">Data Reports</div></div>
     <div class="nav-section">
       <p class="nav-eyebrow">Menu</p>
-      <a href="index.html"     class="nav-item" id="nav-dashboard"><span class="nav-label">Dashboard</span></a>
-      <a href="reports.html"   class="nav-item active" id="nav-reports">  <span class="nav-label">Reports</span><span class="nav-badge">2</span></a>
-      <a href="datasets.html"  class="nav-item" id="nav-datasets"> <span class="nav-label">Datasets</span></a>
-      <a href="analytics.html" class="nav-item" id="nav-analytics"><span class="nav-label">Analytics</span></a>
+      <a href="../index.html"     class="nav-item" id="nav-dashboard"><span class="nav-label">Dashboard</span></a>
+      <a href="../reports.html"   class="nav-item active" id="nav-reports">  <span class="nav-label">Reports</span><span class="nav-badge">2</span></a>
+      <a href="../datasets.html"  class="nav-item" id="nav-datasets"> <span class="nav-label">Datasets</span></a>
+      <a href="../analytics.html" class="nav-item" id="nav-analytics"><span class="nav-label">Analytics</span></a>
       
     </div>
     <div class="sidebar-spacer"></div>
@@ -167,8 +167,8 @@
         <p>District-wise precipitation patterns, monsoon seasonality, storm exceedance curves, and XGBoost Tweedie model.</p>
       </div>
       <div class="page-header-actions">
-        <a href="datasets.html" class="btn-outline">View Dataset</a>
-        <a href="reports.html" class="btn-outline">← Back to Reports</a>
+        <a href="../datasets.html" class="btn-outline">View Dataset</a>
+        <a href="../reports.html" class="btn-outline">← Back to Reports</a>
         <button class="btn-primary" onclick="window.print()">Export Report</button>
       </div>
     </div>
@@ -564,7 +564,7 @@
   </div><!-- /main -->
 </div><!-- /app-shell -->
 
-<script src="hub.js"></script>
+<script src="../assets/js/hub.js"></script>
 <script>
 /* ── DATA & CHART INSTANCES ───────────────────────────────── */
 const CHART_COLORS = {

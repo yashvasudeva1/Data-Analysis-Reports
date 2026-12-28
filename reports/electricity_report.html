@@ -11,7 +11,7 @@
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
-  <link rel="stylesheet" href="hub.css" />
+  <link rel="stylesheet" href="../assets/css/hub.css" />
   <style>
     /* ===================================================
        CUSTOM PALETTE & BASE OVERRIDES (Energy Theme)
@@ -212,7 +212,7 @@
       color: var(--text-500);
       cursor: pointer;
       font-family: 'Plus Jakarta Sans', sans-serif;
-      transition: all .15s ease;
+      transition: background-color .15s ease, color .15s ease, border-color .15s ease;
     }
     .map-btn:hover { background: var(--bg); color: var(--text-900); }
     .map-btn.active { background: var(--green-900); color: #fff; border-color: var(--green-900); }
@@ -359,10 +359,10 @@
     </div>
     <div class="nav-section">
       <p class="nav-eyebrow">Menu</p>
-      <a href="index.html"     class="nav-item"><span class="nav-label">Dashboard</span></a>
-      <a href="reports.html"   class="nav-item active"><span class="nav-label">Reports</span><span class="nav-badge">7</span></a>
-      <a href="datasets.html"  class="nav-item"><span class="nav-label">Datasets</span></a>
-      <a href="analytics.html" class="nav-item"><span class="nav-label">Analytics</span></a>
+      <a href="../index.html"     class="nav-item"><span class="nav-label">Dashboard</span></a>
+      <a href="../reports.html"   class="nav-item active"><span class="nav-label">Reports</span><span class="nav-badge">7</span></a>
+      <a href="../datasets.html"  class="nav-item"><span class="nav-label">Datasets</span></a>
+      <a href="../analytics.html" class="nav-item"><span class="nav-label">Analytics</span></a>
     </div>
     <div class="sidebar-spacer"></div>
   </nav>
@@ -395,8 +395,8 @@
         <p>In-depth empirical data analysis of national peak load (249.6 GW), 11-year state demand architectures across 34 states/UTs, clean energy transition, interactive vector map of India (no API key required), and actionable operational playbook.</p>
       </div>
       <div class="page-header-actions">
-        <a href="datasets.html" class="btn-outline">View Dataset</a>
-        <a href="reports.html"  class="btn-outline">&#8592; Back to Reports</a>
+        <a href="../datasets.html" class="btn-outline">View Dataset</a>
+        <a href="../reports.html"  class="btn-outline">&#8592; Back to Reports</a>
         <button class="btn-primary" onclick="window.print()">Export Report</button>
       </div>
     </div>
@@ -957,8 +957,8 @@
   </div><!-- /main -->
 </div><!-- /app-shell -->
 
-<script src="reports-data.js"></script>
-<script src="hub.js"></script>
+<script src="../assets/js/reports-data.js"></script>
+<script src="../assets/js/hub.js"></script>
 
 <script>
 /* ── EMBEDDED DATA STRUCTURES ── */

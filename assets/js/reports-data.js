@@ -14,7 +14,7 @@ const REPORTS = [
     status: 'completed',
     updated: 'Nov 8, 2026',
     color: '#D97706',
-    url: './electricity_report.html',
+    url: 'reports/electricity_report.html',
     kpis: [
       { label: 'Test R²',   value: '0.84' },
       { label: 'Test MAE',  value: '3,909 MW' },
@@ -53,7 +53,7 @@ const REPORTS = [
     status: 'completed',
     updated: 'Oct 26, 2026',
     color: '#F7941D',
-    url: './flipkart_report.html',
+    url: 'reports/flipkart_report.html',
     kpis: [
       { label: 'Ridge R\u00b2', value: '0.81' },
       { label: 'MAE',      value: '\u20b91,784' },
@@ -92,7 +92,7 @@ const REPORTS = [
     status: 'completed',
     updated: 'Aug 20, 2026',
     color: '#6A1EA5',
-    url: './nasa_rul_report.html',
+    url: 'reports/nasa_rul_report.html',
     kpis: [
       { label: 'Test MAE',  value: '10.37 cy' },
       { label: 'PHM Score', value: '309.72'   },
@@ -131,7 +131,7 @@ const REPORTS = [
     status: 'completed',
     updated: 'Aug 9, 2026',
     color: '#1E4FA5',
-    url: './ipl_report.html',
+    url: 'reports/ipl_report.html',
     kpis: [
       { label: 'Top Scorer',  value: '9,336' },
       { label: 'Top Wickets', value: '226'   },
@@ -170,7 +170,7 @@ const REPORTS = [
     status: 'completed',
     updated: 'Jul 28, 2026',
     color: '#0E3B2E',
-    url: './crime_report.html',
+    url: 'reports/crime_report.html',
     kpis: [
       { label: 'IPC Crimes', value: '5.3M' },
       { label: 'Datasets',   value: '19'   },
@@ -209,7 +209,7 @@ const REPORTS = [
     status: 'completed',
     updated: 'Dec 1, 2025',
     color: '#1EA566',
-    url: './rainfall_report.html',
+    url: 'reports/rainfall_report.html',
     kpis: [
       { label: 'R\u00b2 (Test)', value: '0.82'    },
       { label: 'MAE',       value: '1.83 mm' },
@@ -248,7 +248,7 @@ const REPORTS = [
     status: 'completed',
     updated: 'Nov 26, 2025',
     color: '#2E9370',
-    url: './cpi_report.html',
+    url: 'reports/cpi_report.html',
     kpis: [
       { label: 'R\u00b2 Score', value: '0.88'  },
       { label: 'MAE',      value: '1.35'  },

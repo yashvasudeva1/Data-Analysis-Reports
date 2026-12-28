@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="hub.css" />
+  <link rel="stylesheet" href="assets/css/hub.css" />
   <style>
     /* ── FILTER BAR ──────────────────────────────────────── */
     .filter-bar {
@@ -123,7 +123,7 @@
             <option value="oldest">Oldest First</option>
             <option value="title">Title (A&ndash;Z)</option>
           </select>
-          <input class="filter-search" id="report-search" placeholder="Filter by title&hellip;" />
+          <input class="filter-search" id="report-search" type="search" aria-label="Filter by title" autocomplete="off" placeholder="Filter by title&hellip;" />
         </div>
       </div>
 
@@ -133,8 +133,8 @@
   </div>
 </div>
 
-<script src="reports-data.js"></script>
-<script src="hub.js"></script>
+<script src="assets/js/reports-data.js"></script>
+<script src="assets/js/hub.js"></script>
 <script>
 /* ── BUILD FILTER TABS from live data ──────────────────── */
 (function () {
@@ -209,6 +209,8 @@ function applyFiltersAndSort() {
 
 // Initial render (latest first)
 applyFiltersAndSort();
+
+document.getElementById('filter-tabs').addEventListener('click', applyFiltersAndSort);
 
 /* ── LOCAL SEARCH & SORT ───────────────────────────────── */
 document.getElementById('report-sort')?.addEventListener('change', applyFiltersAndSort);
